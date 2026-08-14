@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>K8s CRUD Demo</title>
+    <style>
+        body { font-family: sans-serif; margin: 40px; }
+        input, button { padding: 8px; margin: 4px; }
+        li { margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+    <h2>Todo List (K8s CRUD Demo)</h2>
+    <input type="text" id="todoInput" placeholder="Enter new todo">
+    <button onclick="addTodo()">Add</button>
+    <ul id="todoList"></ul>
+
+    <script>
+        const API_URL = '/api/todos';
+
+        async function fetchTodos() {
+            const res = await fetch(API_URL);
+            const data = await res.json();
+            const list = document.getElementById('todoList');
+            list.innerHTML = '';
+            data.forEach(item => {
+                list.innerHTML += `
+                    <li>
+                        ${item.title} 
+                        <button onclick="editTodo(${item.id})">Edit</button>
+                        <button onclick="deleteTodo(${item.id})">Delete</button>
+                    </li>`;
+            });
+        }
+
+        async function addTodo() {
+            const input = document.getElementById('todoInput');
+            if (!input.value) return;
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: input.value })
+            });
+            input.value = '';
+            fetchTodos();
+        }
+
+        async function editTodo(id) {
+            const newTitle = prompt("Enter new title:");
+            if (!newTitle) return;
+            await fetch(`${API_URL}/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: newTitle })
+            });
+            fetchTodos();
+        }
+
+        async function deleteTodo(id) {
+            await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            fetchTodos();
+        }
+
+        fetchTodos();
+    </script>
+</body>
+</html>
