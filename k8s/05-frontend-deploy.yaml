@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: <your-dockerhub-username>/todo-frontend:v1
+        image: kebwisit/todo-frontend:v1
         ports:
         - containerPort: 80
 ---
